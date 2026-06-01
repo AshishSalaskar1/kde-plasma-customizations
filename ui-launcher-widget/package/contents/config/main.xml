@@ -16,6 +16,14 @@
       <label>Whether configured hotspots remain visible when edit mode is disabled.</label>
       <default>false</default>
     </entry>
+    <entry name="appDesktopId" type="String">
+      <label>Desktop entry name of the application to launch on double click.</label>
+      <default></default>
+    </entry>
+    <entry name="appDesktopPath" type="String">
+      <label>Full path to the desktop file, resolved when selected from the Browse picker.</label>
+      <default></default>
+    </entry>
     <entry name="showLabel" type="Bool">
       <label>Whether the edit-mode label is shown.</label>
       <default>false</default>

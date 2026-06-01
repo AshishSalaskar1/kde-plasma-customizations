@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls as Controls
 import QtQuick.Layouts
+import Qt.labs.platform as Platform
 import org.kde.kirigami as Kirigami
 
 Kirigami.FormLayout {
@@ -8,6 +9,7 @@ Kirigami.FormLayout {
 
     property alias cfg_editMode: editModeCheckBox.checked
     property alias cfg_showHotspotsInRunMode: showHotspotsInRunModeCheckBox.checked
+    property alias cfg_appDesktopId: appDesktopIdField.text
     property alias cfg_showLabel: showLabelCheckBox.checked
     property alias cfg_labelText: labelTextField.text
     property alias cfg_defaultFillColor: defaultFillColorField.text
@@ -17,16 +19,36 @@ Kirigami.FormLayout {
     property alias cfg_defaultBorderWidth: defaultBorderWidthSpinBox.value
     property string cfg_hotspotsJson
 
-    Controls.CheckBox {
-        id: editModeCheckBox
-        Kirigami.FormData.label: i18n("Edit mode:")
-        text: i18n("Enabled")
+    Platform.FileDialog {
+        id: fileDialog
+        title: i18n("Select Application")
+        folder: "file:///usr/share/applications"
+        nameFilters: ["Desktop entry files (*.desktop)", "All files (*)"]
+        onAccepted: {
+            var path = fileDialog.file.toString()
+            if (path.startsWith("file://")) path = path.slice(7)
+            appDesktopIdField.text = path
+        }
     }
 
-    Controls.CheckBox {
-        id: showHotspotsInRunModeCheckBox
-        Kirigami.FormData.label: i18n("Run mode visibility:")
-        text: i18n("Show hotspots")
+    RowLayout {
+        Kirigami.FormData.label: i18n("Launch app:")
+        spacing: Kirigami.Units.smallSpacing
+
+        Controls.TextField {
+            id: appDesktopIdField
+            Layout.minimumWidth: Kirigami.Units.gridUnit * 16
+            placeholderText: i18n("/usr/share/applications/app.desktop")
+        }
+
+        Controls.Button {
+            icon.name: "folder-open"
+            display: Controls.AbstractButton.IconOnly
+            Controls.ToolTip.text: i18n("Browse for .desktop file…")
+            Controls.ToolTip.visible: hovered
+            Controls.ToolTip.delay: 700
+            onClicked: fileDialog.open()
+        }
     }
 
     Controls.CheckBox {
@@ -40,6 +62,18 @@ Kirigami.FormLayout {
         Kirigami.FormData.label: i18n("Label text:")
         enabled: showLabelCheckBox.checked
         placeholderText: i18n("Wallpaper Hotspot Launcher")
+    }
+
+    Controls.CheckBox {
+        id: editModeCheckBox
+        Kirigami.FormData.label: i18n("Edit mode:")
+        text: i18n("Enabled")
+    }
+
+    Controls.CheckBox {
+        id: showHotspotsInRunModeCheckBox
+        Kirigami.FormData.label: i18n("Run mode visibility:")
+        text: i18n("Show hotspots")
     }
 
     Controls.TextField {
